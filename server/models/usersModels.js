@@ -17,6 +17,14 @@ const userSchema=new Schema({
   terms:{
     type:Boolean,
     required:true
+  },
+  verify:{
+    type:Boolean,
+    default:false
+  },
+  otp:{
+    type:String,
+    default:""
   }
 })
 module.exports=mongoose.model("User",userSchema)

@@ -3,14 +3,15 @@ require('dotenv').config()
 const app=express()
 var cors = require('cors')
 const mongodbconnection=require("./config/databaseConfiguration")
-const {registrationController}=require("./controllers/ragistrationController")
+const {registrationController}=require("./controllers/authenticationControllers")
 app.use(express.json())
 app.use(cors())
 mongodbconnection()
 
 let port=process.env.PORT || 5000
 
-app.post("/ragistration",registrationController)
+app.post("/registration",registrationController)
+app.post("/login",loginController)
 
 app.listen(port,()=>{
     console.log("server is running")
