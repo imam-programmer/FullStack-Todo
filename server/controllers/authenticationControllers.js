@@ -64,7 +64,7 @@ let otp=otpGenerator.generate(6, { upperCaseAlphabets: false, specialChars: fals
     await dataStored.save()
 
 
-const token = jwt.sign({ fullname:dataStored.fullname,email:dataStored.email }, 'imam1233211',{expiresIn: '1h'});
+const token = jwt.sign({ fullname:dataStored.fullname,email:dataStored.email }, 'imam1233211',{expiresIn: '1d'});
 
 
     // this is for sending email to user after registration
@@ -73,7 +73,7 @@ const token = jwt.sign({ fullname:dataStored.fullname,email:dataStored.email }, 
     from: 'Md.Imam', 
     to: email, 
     subject: "verify your email", 
-    html: `<p>Please verify your email by clicking the link below:</p><a href='http://localhost:3000/email-verify/${token}'>Verify Email</a>`, // HTML body
+    html: `<p>Please verify your email by clicking the link below:</p><a href='http://localhost:3000/email-verify/${token}'>Verify Email</a>`, 
   });
 } catch (err) {
   console.error("Error while sending mail:", err);
@@ -108,7 +108,10 @@ if(!existing_Info){
 }
 
 const emailVerificationController=async (req,res)=>{
-    const {email,otp}=req.body
-    let existing_email= await User.findOne({otp:otp})
+    const {token,otp}=req.body
+
+    // const decoded = jwt.verify(token, 'imam1233211');
+console.log(token) // bar
+    // console.log(decoded)
 }
 module.exports={registrationController,loginController,emailVerificationController}

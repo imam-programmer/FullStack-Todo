@@ -1,8 +1,17 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { AuthPage, User } from '../types';
-import { authService } from '../services/authService';
-import { Mail, CheckCircle2, RefreshCw, ArrowLeft, ShieldCheck, Sparkles, AlertCircle } from 'lucide-react';
-import { Link } from 'react-router';
+import React, { useState, useEffect, useRef } from "react";
+import { AuthPage, User } from "../types";
+import { authService } from "../services/authService";
+import {
+  Mail,
+  CheckCircle2,
+  RefreshCw,
+  ArrowLeft,
+  ShieldCheck,
+  Sparkles,
+  AlertCircle,
+} from "lucide-react";
+import { useLocation, useNavigate, useParams } from "react-router";
+import axios from "axios";
 
 interface EmailVerifyViewProps {
   email: string;
@@ -10,30 +19,25 @@ interface EmailVerifyViewProps {
   onVerified: (user: User) => void;
 }
 
-export  const EmailVerifyView: React.FC<EmailVerifyViewProps> = ({
+export const EmailVerifyView: React.FC<EmailVerifyViewProps> = ({
   email,
   onNavigate,
   onVerified,
 }) => {
-  const [digits, setDigits] = useState<string[]>(['', '', '', '', '', '']);
+  const [digits, setDigits] = useState<string[]>(["", "", "", "", "", ""]);
   const [activeInput, setActiveInput] = useState<number>(0);
-  const [timer, setTimer] = useState<number>(45);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const inputRefs = useRef<(HTMLInputElement | null)[]>([]);
-
+  const params=useParams()
+  const navigate = useNavigate();
   // Effective email (if entered directly without registering first, fallback to demo email)
-  const displayEmail = email || authService.getPendingVerification()?.email || 'user@gmail.com';
+  const displayEmail =
+    email || authService.getPendingVerification()?.email || "user@gmail.com";
 
   // Timer countdown
-  useEffect(() => {
-    if (timer <= 0) return;
-    const interval = setInterval(() => {
-      setTimer((prev) => prev - 1);
-    }, 1000);
-    return () => clearInterval(interval);
-  }, [timer]);
+
 
   // Focus first input on mount
   useEffect(() => {
@@ -42,10 +46,10 @@ export  const EmailVerifyView: React.FC<EmailVerifyViewProps> = ({
 
   const handleChange = (index: number, value: string) => {
     // Handle only single numeric digit
-    const cleaned = value.replace(/[^0-9]/g, '');
+    const cleaned = value.replace(/[^0-9]/g, "");
     if (!cleaned) {
       const newDigits = [...digits];
-      newDigits[index] = '';
+      newDigits[index] = "";
       setDigits(newDigits);
       return;
     }
@@ -62,80 +66,54 @@ export  const EmailVerifyView: React.FC<EmailVerifyViewProps> = ({
     }
   };
 
-  const handleKeyDown = (index: number, e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Backspace') {
+  const handleKeyDown = (
+    index: number,
+    e: React.KeyboardEvent<HTMLInputElement>,
+  ) => {
+    if (e.key === "Backspace") {
       if (!digits[index] && index > 0) {
         inputRefs.current[index - 1]?.focus();
         setActiveInput(index - 1);
       }
-    } else if (e.key === 'ArrowLeft' && index > 0) {
+    } else if (e.key === "ArrowLeft" && index > 0) {
       inputRefs.current[index - 1]?.focus();
       setActiveInput(index - 1);
-    } else if (e.key === 'ArrowRight' && index < 5) {
+    } else if (e.key === "ArrowRight" && index < 5) {
       inputRefs.current[index + 1]?.focus();
       setActiveInput(index + 1);
     }
   };
 
-  const handlePaste = (e: React.ClipboardEvent) => {
-    e.preventDefault();
-    const pastedData = e.clipboardData.getData('text').trim().replace(/[^0-9]/g, '');
-    if (pastedData) {
-      const newDigits = [...digits];
-      for (let i = 0; i < 6; i++) {
-        if (pastedData[i]) {
-          newDigits[i] = pastedData[i];
-        }
-      }
-      setDigits(newDigits);
-      const nextFocus = Math.min(pastedData.length, 5);
-      inputRefs.current[nextFocus]?.focus();
-      setActiveInput(nextFocus);
-    }
-  };
-
-  const handleQuickFill = () => {
-    setDigits(['1', '2', '3', '4', '5', '6']);
-    setError(null);
-    inputRefs.current[5]?.focus();
-  };
-
-  const handleResend = async () => {
-    try {
-      setLoading(true);
-      setError(null);
-      await authService.resendVerificationCode(displayEmail);
-      setTimer(45);
-      setSuccessMsg('A new 6-digit verification code has been simulated for your email.');
-      setTimeout(() => setSuccessMsg(null), 4000);
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Failed to resend code';
-      setError(msg);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   const handleVerify = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
-    const fullCode = digits.join('');
+    const fullCode = digits.join("");
 
     if (fullCode.length !== 6) {
-      setError('Please enter all 6 digits of the verification code.');
+      setError("Please enter all 6 digits of the verification code.");
       return;
     }
-
+setLoading(true);
     try {
-      setLoading(true);
+   
       setError(null);
-      const user = await authService.verifyCode(displayEmail, fullCode);
-      setSuccessMsg('Gmail verified successfully! Loading your dashboard...');
-      setTimeout(() => {
-        onVerified(user);
-        onNavigate('todos');
-      }, 700);
+
+const data=await axios.post("http://localhost:5000/verify-email",{otp:fullCode,
+  token: params.token
+})
+
+  setLoading(false);
+
+      setSuccessMsg("Gmail verified successfully! Loading your dashboard...");
+ 
+      // setDigits(["", "", "", "", "", ""]);
+
+      // setTimeout(() => {
+      //   setSuccessMsg(null);
+      //   navigate("/todo-view");
+      // }, 2000);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Invalid verification code.';
+      const msg =
+        err instanceof Error ? err.message : "Invalid verification code.";
       setError(msg);
     } finally {
       setLoading(false);
@@ -162,8 +140,6 @@ export  const EmailVerifyView: React.FC<EmailVerifyViewProps> = ({
           </div>
         </div>
 
-    
-
         {error && (
           <div className="mb-5 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium flex items-center gap-2">
             <AlertCircle className="w-4 h-4 shrink-0" />
@@ -184,7 +160,7 @@ export  const EmailVerifyView: React.FC<EmailVerifyViewProps> = ({
             <label className="block text-xs font-semibold text-slate-700 text-center mb-3">
               Enter 6-Digit Verification Code
             </label>
-            <div className="flex items-center justify-center gap-2 sm:gap-3" onPaste={handlePaste}>
+            <div className="flex items-center justify-center gap-2 sm:gap-3">
               {digits.map((digit, index) => (
                 <input
                   key={index}
@@ -200,8 +176,8 @@ export  const EmailVerifyView: React.FC<EmailVerifyViewProps> = ({
                   onFocus={() => setActiveInput(index)}
                   className={`w-11 h-13 sm:w-12 sm:h-14 text-center text-xl font-bold font-mono rounded-xl border transition-all focus:outline-hidden ${
                     digit
-                      ? 'border-indigo-600 bg-indigo-50/30 text-indigo-900 shadow-xs'
-                      : 'border-slate-300 bg-white text-slate-900 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-500/20'
+                      ? "border-indigo-600 bg-indigo-50/30 text-indigo-900 shadow-xs"
+                      : "border-slate-300 bg-white text-slate-900 focus:border-indigo-600 focus:ring-2 focus:ring-indigo-500/20"
                   }`}
                 />
               ))}
@@ -211,7 +187,7 @@ export  const EmailVerifyView: React.FC<EmailVerifyViewProps> = ({
           {/* Action Button */}
           <button
             type="submit"
-            disabled={loading || digits.join('').length !== 6}
+            disabled={loading || digits.join("").length !== 6}
             className="w-full py-2.5 px-4 bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-200 disabled:text-slate-400 text-white text-sm font-semibold rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2"
           >
             {loading ? (
