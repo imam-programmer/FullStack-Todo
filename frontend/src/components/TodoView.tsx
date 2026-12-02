@@ -86,7 +86,6 @@ export const TodoView: React.FC<TodoViewProps> = ({
 
   // Quick Add state
   const [quickTitle, setQuickTitle] = useState("");
-  const [Category, setCategory] = useState("");
   const [quickPriority, setQuickPriority] = useState<TodoPriority>("medium");
   const [quickCategory, setQuickCategory] = useState<TodoCategory>("Work");
   const [quickDueDate, setQuickDueDate] = useState<string>("");
@@ -334,26 +333,6 @@ export const TodoView: React.FC<TodoViewProps> = ({
               </span>{" "}
               ({currentUser?.email || "mahdihasansojip@gmail.com"})
             </p>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => setShowBackendGuide(!showBackendGuide)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg shadow-xs transition-colors"
-            >
-              <Code className="w-3.5 h-3.5 text-indigo-600" />
-              <span>
-                {showBackendGuide ? "Hide API Guide" : "Backend API Guide"}
-              </span>
-            </button>
-            <button
-              onClick={handleResetSampleData}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg shadow-xs transition-colors"
-              title="Reset sample tasks"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Reset Demo</span>
-            </button>
           </div>
         </div>
 
