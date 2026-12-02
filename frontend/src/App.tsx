@@ -17,7 +17,7 @@ const router = createBrowserRouter([
       { path: "todo-view", Component: TodoView },
     ],
   },
-  { path: "email-verify", Component: EmailVerifyView },
+  { path: "email-verify/:id", Component: EmailVerifyView },
   { path: "login", Component: LoginView },
   { path: "forgot-password", Component: ForgotPasswordView },
   { path: "reset-password", Component: ResetPasswordView },

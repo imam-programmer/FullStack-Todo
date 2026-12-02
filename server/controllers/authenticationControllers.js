@@ -1,5 +1,18 @@
 const User=require("../models/usersModels")
+const nodemailer = require("nodemailer");
+const jwt = require('jsonwebtoken');
 const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+const otpGenerator = require('otp-generator')
+const transporter = nodemailer.createTransport({
+  service: "gmail",
+  port: 587,
+  secure: false,
+  auth: {
+    user: "imamprogrammer09@gmail.com",
+    pass: "jszdrywfvqjsiixb",
+  },
+});
+
 const registrationController=async (req,res)=>{
     const {fullname,email,password,confirmPassword,terms}=req.body
     let emailTest=emailRegex.test(email)
@@ -40,12 +53,31 @@ const registrationController=async (req,res)=>{
         message:"Ragistration successfully done"
     })
 
+let otp=otpGenerator.generate(6, { upperCaseAlphabets: false, specialChars: false,lowerCaseAlphabets:false });
     const dataStored= new User({
         fullname:fullname,
         email:email,
         password:password,
-        terms:terms
-    }).save()
+        terms:terms,
+        otp:otp
+    })
+    await dataStored.save()
+
+
+const token = jwt.sign({ fullname:dataStored.fullname,email:dataStored.email }, 'imam1233211',{expiresIn: '1h'});
+
+
+    // this is for sending email to user after registration
+    try {
+  const info = await transporter.sendMail({
+    from: 'Md.Imam', 
+    to: email, 
+    subject: "verify your email", 
+    html: `<p>Please verify your email by clicking the link below:</p><a href='http://localhost:3000/email-verify/${token}'>Verify Email</a>`, // HTML body
+  });
+} catch (err) {
+  console.error("Error while sending mail:", err);
+}
     
 
 }
@@ -74,4 +106,9 @@ if(!existing_Info){
     })
    }
 }
-module.exports={registrationController,loginController}
+
+const emailVerificationController=async (req,res)=>{
+    const {email,otp}=req.body
+    let existing_email= await User.findOne({otp:otp})
+}
+module.exports={registrationController,loginController,emailVerificationController}
