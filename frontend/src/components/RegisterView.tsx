@@ -9,8 +9,8 @@ import {
   EyeOff,
   ArrowRight,
 } from "lucide-react";
-
 import axios from "axios";
+import { useNavigate } from "react-router";
 
 interface RegisterViewProps {
   onNavigate: (page: AuthPage) => void;
@@ -18,12 +18,9 @@ interface RegisterViewProps {
   onGoogleSuccess: (user: User) => void;
 }
 
-export const RegisterView: React.FC<RegisterViewProps> = ({
-  onNavigate
-
-}) => {
+export const RegisterView: React.FC<RegisterViewProps> = ({ onNavigate }) => {
   const [showPassword, setShowPassword] = useState(false);
-  const [Error, setError] = useState("")
+  const [Error, setError] = useState("");
   const [formInputs, setformInputs] = useState({
     fullname: "",
     email: "",
@@ -31,39 +28,43 @@ export const RegisterView: React.FC<RegisterViewProps> = ({
     confirmPassword: "",
     terms: false,
   });
+  const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [Success, setSuccess] = useState("");
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
-setSuccess("");
-    try{
-      let datapost= await axios.post("http://localhost:5000/ragistration",formInputs)
-      setSuccess(datapost.data.message)
+    setSuccess("");
+    try {
+      let datapost = await axios.post(
+        "http://localhost:5000/registration",
+        formInputs,
+      );
+      setSuccess(datapost.data.message);
       setformInputs({
-      fullname: "",
-      email: "",
-      password: "",
-      confirmPassword: "",
-      terms: false,
-    })
-    }catch (error) {
-    setError(error.response?.data?.message )   
+        fullname: "",
+        email: "",
+        password: "",
+        confirmPassword: "",
+        terms: false,
+      });
+      setTimeout(()=>{
+        navigate("/login");
 
-  } 
-    
-
-
+      }, 2000)
+    } catch (error) {
+      setError(error.response?.data?.message);
+    }
   };
 
-
-function handleChange(e: { target: { name: string; value: any; }; }){
-
-setformInputs({
-  ...formInputs,[e.target.name]:e.target.name=="terms"? !formInputs.terms:e.target.value
-})
-}
+  function handleChange(e: { target: { name: string; value: any } }) {
+    setformInputs({
+      ...formInputs,
+      [e.target.name]:
+        e.target.name == "terms" ? !formInputs.terms : e.target.value,
+    });
+  }
 
   return (
     <div className="w-full max-w-md mx-auto py-8 px-4">
@@ -80,23 +81,18 @@ setformInputs({
             Sign up to manage your tasks with full backend support
           </p>
         </div>
-<div>
-        {Success && (
-          <div className="mb-5 p-3 rounded-xl bg-green-50 border border-green-200 text-green-700 text-xs font-medium">
-            {Success}
-          </div>
-        )}
-        {
-          
-        Error&&
-        
-          <div className="mb-5 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-medium">
-            {Error}
-          </div>
-        
-        }
-
-</div>
+        <div>
+          {Success && (
+            <div className="mb-5 p-3 rounded-xl bg-green-50 border border-green-200 text-green-700 text-xs font-medium">
+              {Success}
+            </div>
+          )}
+          {Error && (
+            <div className="mb-5 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-medium">
+              {Error}
+            </div>
+          )}
+        </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Full Name */}
@@ -111,8 +107,7 @@ setformInputs({
               <input
                 type="text"
                 required
-                 name="fullname"
-
+                name="fullname"
                 value={formInputs.fullname}
                 onChange={handleChange}
                 placeholder="e.g. Mahdi Hasan"
@@ -156,7 +151,7 @@ setformInputs({
               <input
                 type={showPassword ? "text" : "password"}
                 required
-                   name='password'
+                name="password"
                 value={formInputs.password}
                 onChange={handleChange}
                 placeholder="At least 6 characters"
@@ -188,7 +183,7 @@ setformInputs({
               <input
                 type={showPassword ? "text" : "password"}
                 required
-                  name='confirmPassword'
+                name="confirmPassword"
                 value={formInputs.confirmPassword}
                 onChange={handleChange}
                 placeholder="Re-type your password"
@@ -253,7 +248,7 @@ setformInputs({
           <p className="text-xs text-slate-500">
             Already have an account?{" "}
             <button
-              onClick={() => onNavigate("login")}
+              onClick={() => navigate("/login")}
               className="font-semibold text-indigo-600 hover:text-indigo-700 hover:underline"
             >
               Sign In
