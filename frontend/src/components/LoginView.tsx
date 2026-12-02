@@ -87,56 +87,12 @@ export const LoginView: React.FC<LoginViewProps> = ({
             <LogIn className="w-6 h-6" />
           </div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-            Welcome Back
+           Login here
           </h1>
           <p className="text-sm text-slate-500 mt-1">
             Log in to manage your tasks and projects
           </p>
         </div>
-
-        {/* Continue with Google */}
-        <button
-          type="button"
-          onClick={() => setIsGoogleModalOpen(true)}
-          className="w-full py-2.5 px-4 bg-white hover:bg-slate-50 text-slate-800 text-xs sm:text-sm font-semibold rounded-xl border border-slate-300 hover:border-slate-400 shadow-2xs transition-all flex items-center justify-center gap-2.5 mb-3 group"
-        >
-          <GoogleLogo className="w-4 h-4 shrink-0 transition-transform group-hover:scale-110" />
-          <span>Continue with Google</span>
-        </button>
-
-        {/* Quick Demo Shortcut */}
-        <div className="mb-4 p-2.5 bg-amber-50/70 border border-amber-200/80 rounded-xl flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Zap className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-            <div className="text-xs text-amber-900">
-              <span className="font-semibold">Demo Account:</span> mahdi@...
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={handleDemoLogin}
-            disabled={loading}
-            className="text-xs font-semibold text-amber-800 bg-amber-200/60 hover:bg-amber-200 px-2 py-1 rounded-md transition-colors whitespace-nowrap"
-          >
-            One-Click Login
-          </button>
-        </div>
-
-        {/* Visual Divider */}
-        <div className="relative my-4">
-          <div className="absolute inset-0 flex items-center">
-            <div className="w-full border-t border-slate-200"></div>
-          </div>
-          <div className="relative flex justify-center text-xs">
-            <span className="bg-white px-3 text-slate-400 font-medium">or with email</span>
-          </div>
-        </div>
-
-        {error && (
-          <div className="mb-5 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium">
-            {error}
-          </div>
-        )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Email */}
@@ -194,18 +150,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
             </div>
           </div>
 
-          {/* Remember me */}
-          <div className="flex items-center justify-between pt-1">
-            <label className="flex items-center gap-2 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={rememberMe}
-                onChange={(e) => setRememberMe(e.target.checked)}
-                className="w-4 h-4 rounded text-indigo-600 border-slate-300 focus:ring-indigo-500 focus:ring-offset-0"
-              />
-              <span className="text-xs text-slate-600">Remember me</span>
-            </label>
-          </div>
+ 
 
           {/* Submit */}
           <button
