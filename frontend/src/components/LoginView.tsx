@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
 import { AuthPage, User } from '../types';
 import { authService } from '../services/authService';
-import { LogIn, Mail, Lock, Eye, EyeOff, ArrowRight, Zap, CheckCircle2 } from 'lucide-react';
-import { GoogleLogo, GoogleAccountModal } from './GoogleAccountModal';
+import { LogIn, Mail, Lock, Eye, EyeOff, ArrowRight} from 'lucide-react';
 import { Link } from 'react-router';
 
 interface LoginViewProps {
@@ -16,10 +15,8 @@ export const LoginView: React.FC<LoginViewProps> = ({
 }) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [rememberMe, setRememberMe] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [isGoogleModalOpen, setIsGoogleModalOpen] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -48,20 +45,6 @@ export const LoginView: React.FC<LoginViewProps> = ({
     }
   };
 
-  const handleDemoLogin = async () => {
-    try {
-      setLoading(true);
-      setError(null);
-      const user = await authService.loginWithDemo();
-      onLoginSuccess(user);
-      onNavigate('todos');
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Demo login failed.';
-      setError(msg);
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const handleGoogleDirectLogin = async (selectedName: string, selectedEmail: string) => {
     try {
@@ -183,15 +166,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
         </div>
       </div>
 
-      {/* Google Account Modal */}
-      <GoogleAccountModal
-        isOpen={isGoogleModalOpen}
-        onClose={() => setIsGoogleModalOpen(false)}
-        onSelectAccount={(name, selectedEmail) => {
-          setEmail(selectedEmail);
-        }}
-        onDirectLogin={handleGoogleDirectLogin}
-      />
+
     </div>
   );
 };

@@ -162,34 +162,7 @@ export  const EmailVerifyView: React.FC<EmailVerifyViewProps> = ({
           </div>
         </div>
 
-        {/* Realistic Gmail simulated inbox notice (per user instruction) */}
-        <div className="mb-6 bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-left">
-          <div className="flex items-center justify-between text-xs text-slate-500 mb-1.5">
-            <div className="flex items-center gap-1.5 font-medium text-slate-700">
-              <span className="w-2 h-2 rounded-full bg-red-500" />
-              <span>Simulated Gmail Inbox</span>
-            </div>
-            <span className="text-[11px] font-mono">Just now</span>
-          </div>
-          <p className="text-xs font-semibold text-slate-800">
-            TaskFlow Security &lt;no-reply@taskflow.app&gt;
-          </p>
-          <p className="text-xs text-slate-600 mt-0.5">
-            Subject: <span className="font-semibold text-indigo-600">123456</span> is your email verification code
-          </p>
-          <div className="mt-2.5 pt-2 border-t border-slate-200/60 flex items-center justify-between">
-            <span className="text-[11px] text-slate-500">
-              For testing, click Quick Fill or type 123456:
-            </span>
-            <button
-              type="button"
-              onClick={handleQuickFill}
-              className="text-xs font-semibold text-indigo-600 hover:text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-2.5 py-1 rounded-md transition-colors"
-            >
-              Quick Fill 123456
-            </button>
-          </div>
-        </div>
+    
 
         {error && (
           <div className="mb-5 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium flex items-center gap-2">
@@ -251,46 +224,6 @@ export  const EmailVerifyView: React.FC<EmailVerifyViewProps> = ({
             )}
           </button>
         </form>
-
-        {/* Resend & Timer */}
-        <div className="mt-5 text-center">
-          <p className="text-xs text-slate-500 mb-2">
-            Didn't receive the email code?
-          </p>
-          {timer > 0 ? (
-            <div className="text-xs text-slate-500 font-medium">
-              Resend code in <span className="font-mono font-semibold text-slate-700 tabular-nums">0:{timer < 10 ? `0${timer}` : timer}</span>
-            </div>
-          ) : (
-            <button
-              type="button"
-              onClick={handleResend}
-              disabled={loading}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:text-indigo-700 transition-colors"
-            >
-              <RefreshCw className="w-3.5 h-3.5" />
-              <span>Resend Verification Code</span>
-            </button>
-          )}
-        </div>
-
-        {/* Footer nav */}
-        <div className="mt-6 pt-5 border-t border-slate-100 flex items-center justify-between text-xs">
-          <button
-            onClick={() => onNavigate('register')}
-            className="inline-flex items-center gap-1 text-slate-500 hover:text-slate-800 transition-colors"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Change Email</span>
-          </button>
-
-          <Link
-            to="/login"
-            className="font-medium text-indigo-600 hover:text-indigo-700 hover:underline"
-          >
-            Back to Login
-          </Link>
-        </div>
       </div>
     </div>
   );

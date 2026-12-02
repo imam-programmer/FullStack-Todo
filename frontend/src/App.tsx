@@ -14,10 +14,10 @@ const router = createBrowserRouter([
     Component: RootLayout,
     children: [
       { index: true, Component: HomePage },
-      { path: "email-verify", Component: EmailVerifyView },
       { path: "todo-view", Component: TodoView },
     ],
   },
+  { path: "email-verify", Component: EmailVerifyView },
   { path: "login", Component: LoginView },
   { path: "forgot-password", Component: ForgotPasswordView },
   { path: "reset-password", Component: ResetPasswordView },

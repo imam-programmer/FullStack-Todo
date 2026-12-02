@@ -32,14 +32,6 @@ interface TodoViewProps {
   onLogout: () => void;
 }
 
-// const CATEGORIES: TodoCategory[] = [
-//   "Work",
-//   "Personal",
-//   "Study",
-//   "Finance",
-//   "Health",
-//   "Other",
-// ];
 const PRIORITIES: {
   value: TodoPriority;
   label: string;
