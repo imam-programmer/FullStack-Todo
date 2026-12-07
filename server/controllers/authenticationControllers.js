@@ -51,7 +51,6 @@ const registrationController = async (req, res) => {
   }
   const hash = bcrypt.hashSync(password, 10);
 
-
   let otp = otpGenerator.generate(6, {
     upperCaseAlphabets: false,
     specialChars: false,
@@ -67,13 +66,10 @@ const registrationController = async (req, res) => {
   });
   await dataStored.save();
 
-  
   res.status(200).json({
     success: true,
     message: "Ragistration successfully done",
   });
-
-
 
   const token = jwt.sign(
     { fullname: dataStored.fullname, email: dataStored.email },
@@ -160,8 +156,48 @@ const emailVerificationController = async (req, res) => {
     }
   }
 };
+const forgotPasswordController = async (req, res) => {
+  const { email } = req.body;
+  if (!email) {
+    return res.status(400).json({
+      success: false,
+      message: "email is required",
+    });
+  }
+
+  let existing_Info = await User.findOne({ email: email });
+  if (!existing_Info) {
+    return res.status(400).json({
+      success: false,
+      message: "email not found",
+    });
+  }
+  const token = jwt.sign({ email: email }, "123456789", { expiresIn: "1d" });
+console.log(token);
+  try {
+    const info = await transporter.sendMail({
+      from: "Md.Imam Hassan",
+      to: email,
+      subject: "Reset Password",
+
+      html: `<a href='http://localhost:3000/reset-password/${token}'>Click here to reset your password</a>`, // HTML body
+    });
+    return res.status(202).json({
+      success: true,
+      message: "Reset password email sent successfully",
+    });
+  } catch (err) {
+    console.error("Error while sending mail:", err);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to send reset password email",
+    });
+  }
+};
+
 module.exports = {
   registrationController,
   loginController,
   emailVerificationController,
+  forgotPasswordController,
 };
