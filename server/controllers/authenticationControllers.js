@@ -173,7 +173,6 @@ const forgotPasswordController = async (req, res) => {
     });
   }
   const token = jwt.sign({ email: email }, "123456789", { expiresIn: "1d" });
-console.log(token);
   try {
     const info = await transporter.sendMail({
       from: "Md.Imam Hassan",
@@ -194,10 +193,33 @@ console.log(token);
     });
   }
 };
+const resetPasswordController=async (req,res)=>{
+  const { token } = req.params;
+  const { password, confirmPassword } = req.body;
+  if (!password || !confirmPassword) {
+    return res.status(400).json({
+      success: false,
+      message: "password and confirmPassword are required",
+    });
+  }
+  if(password !== confirmPassword){
+    return res.status(400).json({
+      success: false,
+      message: "password and confirmPassword should match",
+    });
+  }
 
+
+  const decoded=jwt.verify(token,"123456789")
+  const hash=bcrypt.hashSync(password,10)
+  
+
+  
+};
 module.exports = {
   registrationController,
   loginController,
   emailVerificationController,
   forgotPasswordController,
+  resetPasswordController,
 };
