@@ -22,9 +22,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         <div className="flex items-center justify-between h-16 gap-4">
           {/* Zone 1: Single text element wordmark */}
           <div className="flex items-center gap-2">
-            <Link to="/" 
-              className="flex items-center gap-2.5 text-left group focus:outline-hidden"
-            >
+           
               <div className="w-9 h-9 rounded-lg bg-indigo-600 text-white flex items-center justify-center shadow-xs group-hover:bg-indigo-700 transition-colors">
                 <CheckSquare className="w-5 h-5" />
               </div>
@@ -36,12 +34,12 @@ export const Navbar: React.FC<NavbarProps> = ({
                   Auth & Task System
                 </span>
               </div>
-            </Link>
+            
           </div>
 
           {/* Zone 2: Navigation & Dev Page Switcher (Single-line, whitespace-nowrap) */}
           <nav className="hidden md:flex items-center gap-1.5 p-1 bg-slate-100 rounded-lg text-xs font-medium">
-            <Link
+            {/* <Link
               to="/"
               className={`px-3.5 py-1.5 text-xs font-semibold text-black hover:text-white hover:bg-indigo-600  rounded-lg shadow-xs transition-colors whitespace-nowrap `}
             >
@@ -52,26 +50,26 @@ export const Navbar: React.FC<NavbarProps> = ({
               className={`px-3.5 py-1.5 text-xs font-semibold text-black hover:text-white hover:bg-indigo-600  rounded-lg shadow-xs transition-colors whitespace-nowrap`}
             >
                Gmail Verify
-            </Link>
-            <Link
+            </Link> */}
+            {/* <Link
               to='/login'
               className={`px-3.5 py-1.5 text-xs font-semibold text-black hover:text-white hover:bg-indigo-600  rounded-lg shadow-xs transition-colors whitespace-nowrap`}
             >
                Login
-            </Link>
-            <Link
+            </Link> */}
+            {/* <Link
               to='/forgot-password'
               className={`px-3.5 py-1.5 text-xs font-semibold text-black hover:text-white hover:bg-indigo-600  rounded-lg shadow-xs transition-colors whitespace-nowrap`}
             >
                Forgot
-            </Link>
-            <Link
+            </Link> */}
+            {/* <Link
               to='/reset-password'
               className={`px-3.5 py-1.5 text-xs font-semibold text-black hover:text-white hover:bg-indigo-600  rounded-lg shadow-xs transition-colors whitespace-nowrap`}
              
             >
                Reset
-            </Link>
+            </Link> */}
             <Link
               to='/todo-view'
               className={`px-3.5 py-1.5 text-xs font-semibold text-black hover:text-white hover:bg-indigo-600  rounded-lg shadow-xs transition-colors whitespace-nowrap`}
@@ -130,46 +128,6 @@ export const Navbar: React.FC<NavbarProps> = ({
               </div>
             )}
           </div>
-        </div>
-
-        {/* Mobile quick page selector */}
-        <div className="md:hidden py-2 border-t border-slate-100 flex items-center justify-between overflow-x-auto gap-2 text-xs no-scrollbar">
-          <button
-            onClick={() => onNavigate('register')}
-            className={`px-2.5 py-1 rounded whitespace-nowrap ${currentPage === 'register' ? 'bg-indigo-600 text-white font-medium' : 'text-slate-600'}`}
-          >
-            Register
-          </button>
-          <button
-            onClick={() => onNavigate('verify-email')}
-            className={`px-2.5 py-1 rounded whitespace-nowrap ${currentPage === 'verify-email' ? 'bg-indigo-600 text-white font-medium' : 'text-slate-600'}`}
-          >
-            Verify Gmail
-          </button>
-          <button
-            onClick={() => onNavigate('login')}
-            className={`px-2.5 py-1 rounded whitespace-nowrap ${currentPage === 'login' ? 'bg-indigo-600 text-white font-medium' : 'text-slate-600'}`}
-          >
-            Login
-          </button>
-          <button
-            onClick={() => onNavigate('forgot-password')}
-            className={`px-2.5 py-1 rounded whitespace-nowrap ${currentPage === 'forgot-password' ? 'bg-indigo-600 text-white font-medium' : 'text-slate-600'}`}
-          >
-            Forgot
-          </button>
-          <button
-            onClick={() => onNavigate('reset-password')}
-            className={`px-2.5 py-1 rounded whitespace-nowrap ${currentPage === 'reset-password' ? 'bg-indigo-600 text-white font-medium' : 'text-slate-600'}`}
-          >
-            Reset
-          </button>
-          <button
-            onClick={() => onNavigate('todos')}
-            className={`px-2.5 py-1 rounded whitespace-nowrap ${currentPage === 'todos' ? 'bg-indigo-600 text-white font-semibold' : 'text-slate-800 font-medium'}`}
-          >
-            Todo App
-          </button>
         </div>
       </div>
     </header>

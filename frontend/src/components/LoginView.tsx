@@ -3,8 +3,7 @@ import { AuthPage } from "../types";
 import { LogIn, Mail, Lock, Eye, EyeOff, ArrowRight } from "lucide-react";
 import { Link, useNavigate } from "react-router";
 import axios from "axios";
-import { Bounce, ToastContainer, toast } from "react-toastify";
-
+import { Bounce, Slide, ToastContainer, toast } from "react-toastify";
 interface LoginViewProps {
   onNavigate: (page: AuthPage) => void;
 }
@@ -14,7 +13,7 @@ export const LoginView: React.FC<LoginViewProps> = () => {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-const navigate=useNavigate()
+  const navigate = useNavigate();
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -24,8 +23,8 @@ const navigate=useNavigate()
         email: email,
         password: password,
       });
-
-      toast("Login successful!", {
+      console.log(user.data.message);
+      toast(user.data.message, {
         position: "top-center",
         autoClose: 1000,
         hideProgressBar: false,
@@ -33,18 +32,32 @@ const navigate=useNavigate()
         pauseOnHover: true,
         draggable: true,
         progress: undefined,
-        theme: "dark",
-        transition: Bounce,
+        style: {
+          backgroundColor: "black", // ব্যাকগ্রাউন্ড রঙ
+          color: "green", // টেক্সটের রঙ
+          fontWeight: "600",
+        },
+        transition: Slide,
       });
       setTimeout(() => {
-        navigate("/todo-view")
-
-      },2000)
+        navigate("/todo-view");
+      }, 2000);
     } catch (err: unknown) {
-      const msg =
-        err instanceof Error
-          ? err.message
-          : "Login failed. Please check your credentials.";
+      toast(err.response.data.message, {
+        position: "top-center",
+        autoClose: 1000,
+        hideProgressBar: false,
+        closeOnClick: false,
+        pauseOnHover: true,
+        draggable: true,
+        transition: Bounce,
+        style: {
+          backgroundColor: "#1e293b",
+          color: "red",
+          fontWeight: "600",
+        },
+     
+      });
     } finally {
       setLoading(false);
     }

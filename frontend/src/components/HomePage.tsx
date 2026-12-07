@@ -6,13 +6,9 @@
 import React, { useState, useEffect } from 'react';
 import { AuthPage, User } from '../types';
 import { authService } from '../services/authService';
-import { Navbar } from '../components/Navbar';
+
 import { RegisterView } from '../components/RegisterView';
-import { EmailVerifyView } from '../components/EmailVerifyView';
-import { LoginView } from '../components/LoginView';
-import { ForgotPasswordView } from '../components/ForgotPasswordView';
-import { ResetPasswordView } from '../components/ResetPasswordView';
-import { TodoView } from '../components/TodoView';
+
 
 export default function HomePage() {
   const [currentPage, setCurrentPage] = useState<AuthPage>('register');

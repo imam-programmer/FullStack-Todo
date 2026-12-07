@@ -89,7 +89,7 @@ const registrationController = async (req, res) => {
 
 const loginController = async (req, res) => {
   const { email, password } = req.body;
-  console.log(email, password);
+//   console.log(email, password);
   let existing_Info = await User.findOne({ email: email });
 
   if (!email || !password) {

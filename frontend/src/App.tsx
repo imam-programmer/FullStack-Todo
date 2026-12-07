@@ -14,7 +14,7 @@ const router = createBrowserRouter([
     Component: RootLayout,
     children: [
       { index: true, Component: HomePage },
-      { path: "todo-view", Component: TodoView },
+      { path: "/todo-view", Component: TodoView },
     ],
   },
   { path: "email-verify/:token", Component: EmailVerifyView },
