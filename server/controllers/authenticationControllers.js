@@ -89,26 +89,34 @@ const registrationController = async (req, res) => {
 
 const loginController = async (req, res) => {
   const { email, password } = req.body;
+  console.log(email, password);
   let existing_Info = await User.findOne({ email: email });
+
   if (!email || !password) {
     return res.status(400).json({
       success: false,
-      message: "email and password is required",
+      message: "all fields are required",
     });
   }
-  if (!existing_Info) {
+  if (existing_Info) {
+    if (existing_Info.password === password) {
+      return res.status(200).json({
+        success: true,
+        message: "login successfully done",
+      });
+    }else {
+      return res.status(400).json({
+        success: false,
+        message: "invalid information",
+      });
+    }
+  }else {
     return res.status(400).json({
       success: false,
-      message: "This email is not exist",
+      message: "invalid information",
     });
   }
 
-  if (existing_Info.password !== password) {
-    return res.status(400).json({
-      success: false,
-      message: "password is not match",
-    });
-  }
 };
 
 const emailVerificationController = async (req, res) => {

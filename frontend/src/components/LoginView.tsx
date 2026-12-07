@@ -1,61 +1,50 @@
-import React, { useState } from 'react';
-import { AuthPage, User } from '../types';
-import { authService } from '../services/authService';
-import { LogIn, Mail, Lock, Eye, EyeOff, ArrowRight} from 'lucide-react';
-import { Link } from 'react-router';
+import React, { useState } from "react";
+import { AuthPage } from "../types";
+import { LogIn, Mail, Lock, Eye, EyeOff, ArrowRight } from "lucide-react";
+import { Link, useNavigate } from "react-router";
+import axios from "axios";
+import { Bounce, ToastContainer, toast } from "react-toastify";
 
 interface LoginViewProps {
   onNavigate: (page: AuthPage) => void;
-  onLoginSuccess: (user: User) => void;
 }
 
-export const LoginView: React.FC<LoginViewProps> = ({
-  onNavigate,
-  onLoginSuccess,
-}) => {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+export const LoginView: React.FC<LoginViewProps> = () => {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [isGoogleModalOpen, setIsGoogleModalOpen] = useState(false);
-
+const navigate=useNavigate()
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError(null);
-
-    if (!email.trim()) {
-      setError('Please enter your email address.');
-      return;
-    }
-    if (!password) {
-      setError('Please enter your password.');
-      return;
-    }
 
     try {
       setLoading(true);
-      const user = await authService.login(email.trim(), password);
-      onLoginSuccess(user);
-      onNavigate('todos');
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Login failed. Please check your credentials.';
-      setError(msg);
-    } finally {
-      setLoading(false);
-    }
-  };
+      const user = await axios.post("http://localhost:5000/login", {
+        email: email,
+        password: password,
+      });
 
+      toast("Login successful!", {
+        position: "top-center",
+        autoClose: 1000,
+        hideProgressBar: false,
+        closeOnClick: false,
+        pauseOnHover: true,
+        draggable: true,
+        progress: undefined,
+        theme: "dark",
+        transition: Bounce,
+      });
+      setTimeout(() => {
+        navigate("/todo-view")
 
-  const handleGoogleDirectLogin = async (selectedName: string, selectedEmail: string) => {
-    try {
-      setLoading(true);
-      setError(null);
-      const user = await authService.loginWithGoogle(selectedEmail, selectedName);
-      onLoginSuccess(user);
-      onNavigate('todos');
+      },2000)
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Google login failed.';
-      setError(msg);
+      const msg =
+        err instanceof Error
+          ? err.message
+          : "Login failed. Please check your credentials.";
     } finally {
       setLoading(false);
     }
@@ -63,6 +52,19 @@ export const LoginView: React.FC<LoginViewProps> = ({
 
   return (
     <div className="w-full max-w-md mx-auto py-8 px-4">
+      <ToastContainer
+        position="top-left"
+        autoClose={1000}
+        hideProgressBar={false}
+        newestOnTop={false}
+        closeOnClick={false}
+        rtl={false}
+        pauseOnFocusLoss
+        draggable
+        pauseOnHover
+        theme="dark"
+        transition={Bounce}
+      />
       <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8">
         {/* Header */}
         <div className="text-center mb-6">
@@ -70,7 +72,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
             <LogIn className="w-6 h-6" />
           </div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-           Login here
+            Login here
           </h1>
           <p className="text-sm text-slate-500 mt-1">
             Log in to manage your tasks and projects
@@ -116,7 +118,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
                 <Lock className="w-4 h-4" />
               </div>
               <input
-                type={showPassword ? 'text' : 'password'}
+                type={showPassword ? "text" : "password"}
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -128,12 +130,14 @@ export const LoginView: React.FC<LoginViewProps> = ({
                 onClick={() => setShowPassword(!showPassword)}
                 className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 focus:outline-hidden"
               >
-                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                {showPassword ? (
+                  <EyeOff className="w-4 h-4" />
+                ) : (
+                  <Eye className="w-4 h-4" />
+                )}
               </button>
             </div>
           </div>
-
- 
 
           {/* Submit */}
           <button
@@ -155,9 +159,9 @@ export const LoginView: React.FC<LoginViewProps> = ({
         {/* Footer */}
         <div className="mt-6 pt-5 border-t border-slate-100 text-center">
           <p className="text-xs text-slate-500">
-            Don't have an account?{' '}
+            Don't have an account?{" "}
             <Link
-              to='/'
+              to="/"
               className="font-semibold text-indigo-600 hover:text-indigo-700 hover:underline"
             >
               Sign Up
@@ -165,8 +169,6 @@ export const LoginView: React.FC<LoginViewProps> = ({
           </p>
         </div>
       </div>
-
-
     </div>
   );
 };
