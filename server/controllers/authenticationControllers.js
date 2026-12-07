@@ -1,5 +1,6 @@
 const User = require("../models/usersModels");
 const nodemailer = require("nodemailer");
+const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 const otpGenerator = require("otp-generator");
@@ -48,25 +49,31 @@ const registrationController = async (req, res) => {
       message: "This email is exist",
     });
   }
+  const hash = bcrypt.hashSync(password, 10);
 
-  res.status(200).json({
-    success: true,
-    message: "Ragistration successfully done",
-  });
 
   let otp = otpGenerator.generate(6, {
     upperCaseAlphabets: false,
     specialChars: false,
     lowerCaseAlphabets: false,
   });
+
   const dataStored = new User({
     fullname: fullname,
     email: email,
-    password: password,
+    password: hash,
     terms: terms,
     otp: otp,
   });
   await dataStored.save();
+
+  
+  res.status(200).json({
+    success: true,
+    message: "Ragistration successfully done",
+  });
+
+
 
   const token = jwt.sign(
     { fullname: dataStored.fullname, email: dataStored.email },
@@ -89,9 +96,9 @@ const registrationController = async (req, res) => {
 
 const loginController = async (req, res) => {
   const { email, password } = req.body;
-//   console.log(email, password);
   let existing_Info = await User.findOne({ email: email });
 
+  const isMatch = bcrypt.compareSync(password, existing_Info.password);
   if (!email || !password) {
     return res.status(400).json({
       success: false,
@@ -99,24 +106,28 @@ const loginController = async (req, res) => {
     });
   }
   if (existing_Info) {
-    if (existing_Info.password === password) {
+    if (isMatch) {
       return res.status(200).json({
         success: true,
         message: "login successfully done",
+        data: {
+          fullname: existing_Info.fullname,
+          email: existing_Info.email,
+          verify: existing_Info.verify,
+        },
       });
-    }else {
+    } else {
       return res.status(400).json({
         success: false,
         message: "invalid information",
       });
     }
-  }else {
+  } else {
     return res.status(400).json({
       success: false,
       message: "invalid information",
     });
   }
-
 };
 
 const emailVerificationController = async (req, res) => {
