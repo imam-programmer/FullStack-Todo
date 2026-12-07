@@ -12,7 +12,7 @@ let port=process.env.PORT || 5000
 
 app.post("/registration",registrationController)
 app.post("/login",loginController)
-app.post("/verify-email",emailVerificationController)
+app.post("/verify-email/:token",emailVerificationController)
 
 app.listen(port,()=>{
     console.log("server is running")

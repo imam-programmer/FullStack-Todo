@@ -88,20 +88,18 @@ export const EmailVerifyView: React.FC<EmailVerifyViewProps> = ({
     if (e) e.preventDefault();
     const fullCode = digits.join("");
 
-    if (fullCode.length !== 6) {
-      setError("Please enter all 6 digits of the verification code.");
-      return;
-    }
-setLoading(true);
+    // if (fullCode.length !== 6) {
+    //   setError("Please enter all 6 digits of the verification code.");
+    //   return;
+    // }
+// setLoading(true);
     try {
    
-      setError(null);
+      // setError(null);
 
-const data=await axios.post("http://localhost:5000/verify-email",{otp:fullCode,
-  token: params.token
-})
+const data=await axios.post(`http://localhost:5000/verify-email/${params.token}`,{otp:fullCode,token:params.token})
 
-  setLoading(false);
+  // setLoading(false);
 
       setSuccessMsg("Gmail verified successfully! Loading your dashboard...");
  
@@ -112,11 +110,11 @@ const data=await axios.post("http://localhost:5000/verify-email",{otp:fullCode,
       //   navigate("/todo-view");
       // }, 2000);
     } catch (err: unknown) {
-      const msg =
-        err instanceof Error ? err.message : "Invalid verification code.";
-      setError(msg);
+      // const msg =
+      //   err instanceof Error ? err.message : "Invalid verification code.";
+      // setError(msg);
     } finally {
-      setLoading(false);
+      // setLoading(false);
     }
   };
 

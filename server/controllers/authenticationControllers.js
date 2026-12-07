@@ -1,8 +1,8 @@
-const User=require("../models/usersModels")
+const User = require("../models/usersModels");
 const nodemailer = require("nodemailer");
-const jwt = require('jsonwebtoken');
+const jwt = require("jsonwebtoken");
 const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-const otpGenerator = require('otp-generator')
+const otpGenerator = require("otp-generator");
 const transporter = nodemailer.createTransport({
   service: "gmail",
   port: 587,
@@ -13,105 +13,136 @@ const transporter = nodemailer.createTransport({
   },
 });
 
-const registrationController=async (req,res)=>{
-    const {fullname,email,password,confirmPassword,terms}=req.body
-    let emailTest=emailRegex.test(email)
-    let existing_email= await User.findOne({email:email})
-    const errors={}
-    if(!fullname || !email || !password || !confirmPassword || !terms){
-        if(!fullname)errors.fullname="name is required"
-        if(!email)errors.email="email is required"
-        if(!password)errors.password="password is required"
-        if(!confirmPassword)errors.confirmPassword="confirmPassword is required"
-        if(!terms)errors.terms="terms is required"
-      return res.status(400).json({
-        success:false,
-        message:{errors}
-      })
-    }
-    if(!emailTest){
-        return res.status(400).json({
-            success:false,
-            message:"please enter a valid email"
-        })
-    }
-    if(password !== confirmPassword){
-        return res.status(400).json({
-            success:false,
-            message:"confirmpassword should be match with password"
-        })
-    }
-    if(existing_email){
-          return res.status(400).json({
-            success:false,
-            message:"This email is exist"
-        })
-    }
+const registrationController = async (req, res) => {
+  const { fullname, email, password, confirmPassword, terms } = req.body;
+  let emailTest = emailRegex.test(email);
+  let existing_email = await User.findOne({ email: email });
+  const errors = {};
+  if (!fullname || !email || !password || !confirmPassword || !terms) {
+    if (!fullname) errors.fullname = "name is required";
+    if (!email) errors.email = "email is required";
+    if (!password) errors.password = "password is required";
+    if (!confirmPassword)
+      errors.confirmPassword = "confirmPassword is required";
+    if (!terms) errors.terms = "terms is required";
+    return res.status(400).json({
+      success: false,
+      message: { errors },
+    });
+  }
+  if (!emailTest) {
+    return res.status(400).json({
+      success: false,
+      message: "please enter a valid email",
+    });
+  }
+  if (password !== confirmPassword) {
+    return res.status(400).json({
+      success: false,
+      message: "confirmpassword should be match with password",
+    });
+  }
+  if (existing_email) {
+    return res.status(400).json({
+      success: false,
+      message: "This email is exist",
+    });
+  }
 
-    res.status(200).json({
-        success:true,
-        message:"Ragistration successfully done"
-    })
-
-let otp=otpGenerator.generate(6, { upperCaseAlphabets: false, specialChars: false,lowerCaseAlphabets:false });
-    const dataStored= new User({
-        fullname:fullname,
-        email:email,
-        password:password,
-        terms:terms,
-        otp:otp
-    })
-    await dataStored.save()
-
-
-const token = jwt.sign({ fullname:dataStored.fullname,email:dataStored.email }, 'imam1233211',{expiresIn: '1d'});
-
-
-    // this is for sending email to user after registration
-    try {
-  const info = await transporter.sendMail({
-    from: 'Md.Imam', 
-    to: email, 
-    subject: "verify your email", 
-    html: `<p>Please verify your email by clicking the link below:</p><a href='http://localhost:3000/email-verify/${token}'>Verify Email</a>`, 
+  res.status(200).json({
+    success: true,
+    message: "Ragistration successfully done",
   });
-} catch (err) {
-  console.error("Error while sending mail:", err);
-}
-    
 
-}
+  let otp = otpGenerator.generate(6, {
+    upperCaseAlphabets: false,
+    specialChars: false,
+    lowerCaseAlphabets: false,
+  });
+  const dataStored = new User({
+    fullname: fullname,
+    email: email,
+    password: password,
+    terms: terms,
+    otp: otp,
+  });
+  await dataStored.save();
 
-const loginController=async (req,res)=>{
-    const {email,password}=req.body
-   let existing_Info= await User.findOne({email:email})
-   if(!email || !password){
+  const token = jwt.sign(
+    { fullname: dataStored.fullname, email: dataStored.email },
+    "imam1233211",
+    { expiresIn: "1d" },
+  );
+
+  // this is for sending email to user after registration
+  try {
+    const info = await transporter.sendMail({
+      from: "Md.Imam",
+      to: email,
+      subject: "verify your email",
+      html: `<p>Please verify your email by clicking the link below:</p><a href='http://localhost:3000/email-verify/${token}'>Verify Email</a>`,
+    });
+  } catch (err) {
+    console.error("Error while sending mail:", err);
+  }
+};
+
+const loginController = async (req, res) => {
+  const { email, password } = req.body;
+  let existing_Info = await User.findOne({ email: email });
+  if (!email || !password) {
     return res.status(400).json({
-        success:false,
-        message:"email and password is required"
-    })
-
-}
-if(!existing_Info){
+      success: false,
+      message: "email and password is required",
+    });
+  }
+  if (!existing_Info) {
     return res.status(400).json({
-        success:false,
-        message:"This email is not exist"
-    })
-}
+      success: false,
+      message: "This email is not exist",
+    });
+  }
 
-   if(existing_Info.password !== password){
+  if (existing_Info.password !== password) {
     return res.status(400).json({
-        success:false,
-        message:"password is not match"
-    })
-   }
-}
+      success: false,
+      message: "password is not match",
+    });
+  }
+};
 
-const emailVerificationController=async (req,res)=>{
-    const {token,otp}=req.body
+const emailVerificationController = async (req, res) => {
+  const { otp } = req.body;
+  const { token } = req.params;
+  if (!token) {
+    return res.status(400).json({
+      success: false,
+      message: "invalid token",
+    });
+  }
+  const decoded = jwt.verify(token, "imam1233211");
+  const data = await User.findOne({ email: decoded.email });
 
-    // const decoded = jwt.verify(token, 'imam1233211');
-console.log(token) // bar
-    // console.log(decoded)
-}
-module.exports={registrationController,loginController,emailVerificationController}
+  if (data) {
+    if (data.otp == otp) {
+      await User.findOneAndUpdate(
+        { email: data.email },
+        { otp: "", verify: true },
+      );
+      return res.status(200).json({
+        success: true,
+        message: "email verification successfully done",
+      });
+    } else {
+      return res.status(400).json({
+        success: false,
+        message: "invalid otp",
+      });
+    }
+  }
+};
+module.exports = {
+  registrationController,
+  loginController,
+  emailVerificationController,
+};
